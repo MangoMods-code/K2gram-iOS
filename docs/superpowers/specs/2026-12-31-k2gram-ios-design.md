@@ -132,8 +132,10 @@ button too.
 
 Each stage ends in an app the owner can install and try before the next one starts.
 
-1. **Proof:** the unchanged app builds in the cloud, is signed with Mango Signer, opens and logs in
-2. **K2gram:** name, icon, own API ID, fallback storage, Swiftgram's servers, paid section and branding out
+1. **Proof:** the app builds in the cloud with nothing changed, then with only the fallback storage added; it
+   is signed with Mango Signer and opens on the owner's iPhone. **No login yet:** Swiftgram contacts its own
+   servers right after login.
+2. **K2gram:** name, icon, own API ID; Swiftgram's servers, paid section and branding out; then the first login
 3. **The look:** themes, bubbles, moving background, K2 settings page, safe mode
 4. **Extras, part one:** undo send, ask before sending, streamer mode, panic, focus mode
 5. **Extras, part two:** nicknames, notes, bookmarks, reminders, text tools, saved replies, command bar
