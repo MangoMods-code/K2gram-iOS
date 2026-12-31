@@ -1,0 +1,95 @@
+name: K2gram
+
+# Only the owner's pushes and manual runs. Never pull requests: this repo is public.
+on:
+  push:
+    branches: [k2]
+    paths-ignore: ['docs/**', '**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: k2-build
+
+jobs:
+  tests:
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the build tools
+        run: cd build-system/k2 && python3 -m unittest test_profiles test_app_lock
+
+  build:
+    needs: tests
+    runs-on: xcode-27
+    timeout-minutes: 355
+    env:
+      CACHE: /Users/runner/k2-cache
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Use the right Xcode and free up space
+        run: |
+          VERSION=$(python3 -c 'import json; print(json.load(open("versions.json"))["xcode"])')
+          sudo xcode-select -s "/Applications/Xcode_$VERSION.app/Contents/Developer"
+          xcodebuild -version; sysctl -n hw.ncpu hw.memsize; df -h /System/Volumes/Data | tail -1
+          KEEP=$(cd "/Applications/Xcode_$VERSION.app" && pwd -P)
+          for app in /Applications/Xcode*.app; do
+            [ -L "$app" ] && continue
+            [ "$(cd "$app" && pwd -P)" = "$KEEP" ] || sudo rm -rf "$app"
+          done
+          sudo rm -rf ~/Library/Android /usr/local/share/dotnet ~/.dotnet ~/hostedtoolcache || true
+          df -h /System/Volumes/Data | tail -1
+
+      - name: Bring back earlier build results
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.CACHE }}
+          key: k2-bazel-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: k2-bazel-
+
+      - name: Build the app
+        timeout-minutes: 315
+        env:
+          K2_BAZEL_ARGUMENTS: >-
+            --//Telegram:disableExtensions --apple_generate_dsym=false --jobs=3
+            --show_progress_rate_limit=30 --curses=no --color=no
+        run: |
+          mkdir -p "$CACHE"
+          (while sleep 120; do echo "K2: $(date +%H:%M) free $(df -h /System/Volumes/Data | tail -1 | awk '{print $4}'), results $(du -sh "$CACHE" | cut -f1), $(sysctl -n vm.swapusage)"; done) &
+          MONITOR=$!
+          trap 'kill $MONITOR' EXIT
+          SIGNING="$RUNNER_TEMP/signing"
+          python3 build-system/k2/profiles.py "$SIGNING"
+          python3 build-system/Make/ImportCertificates.py --path "$SIGNING/certs"
+          python3 -u build-system/Make/Make.py --cacheDir="$CACHE" build \
+            --configurationPath="$SIGNING/configuration.json" \
+            --codesigningInformationPath="$SIGNING" \
+            --configuration=release_arm64 \
+            --buildNumber="$((100000 + GITHUB_RUN_NUMBER))"
+
+      - name: Keep the build results for next time
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.CACHE }}
+          key: k2-bazel-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Lock the app
+        env:
+          K2_APP_KEY: ${{ secrets.K2_APP_KEY }}
+        run: |
+          ls -la bazel-bin/Telegram/Swiftgram.ipa
+          python3 build-system/k2/app_lock.py lock bazel-bin/Telegram/Swiftgram.ipa "$RUNNER_TEMP/K2gram.locked"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: K2gram-locked
+          path: ${{ runner.temp }}/K2gram.locked
+          retention-days: 7
+          compression-level: 0

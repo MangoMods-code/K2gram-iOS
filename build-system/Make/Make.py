@@ -342,6 +342,9 @@ class BazelCommandLine:
         if self.profile_swift:
             combined_arguments += ['--config=swift_profile']
 
+        # K2: last, so they win over the configuration's own.
+        combined_arguments += os.environ.get('K2_BAZEL_ARGUMENTS', '').split()
+
         print('TelegramBuild: running')
         print(subprocess.list2cmdline(combined_arguments))
         call_executable(combined_arguments)
