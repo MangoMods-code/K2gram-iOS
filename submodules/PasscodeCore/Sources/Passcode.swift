@@ -14,12 +14,15 @@ public struct PasscodeConfiguration: Equatable, Sendable {
     public let processRole: ProcessRole
     public let biometricKeychainService: String?
     public let keychainScope: String?
+    /// K2: false when the certificate allows no app group. The app's own keychain group is used then.
+    public let hasSharedKeychain: Bool
 
-    public init(appGroupIdentifier: String, processRole: ProcessRole, biometricKeychainService: String? = nil, keychainScope: String? = nil) {
+    public init(appGroupIdentifier: String, processRole: ProcessRole, biometricKeychainService: String? = nil, keychainScope: String? = nil, hasSharedKeychain: Bool = true) {
         self.appGroupIdentifier = appGroupIdentifier
         self.processRole = processRole
         self.biometricKeychainService = biometricKeychainService
         self.keychainScope = keychainScope
+        self.hasSharedKeychain = hasSharedKeychain
     }
 }
 
@@ -71,8 +74,10 @@ public final class PasscodeEnvironment: @unchecked Sendable {
 
     public func sharedAccessGroup() throws -> String {
         self.mutex.lock()
-        defer { self.mutex.unlock() }
-        guard let configuration = self.configuration else { throw PasscodeError.unavailable }
+        let current = self.configuration
+        self.mutex.unlock()
+        guard let configuration = current else { throw PasscodeError.unavailable }
+        if !configuration.hasSharedKeychain { return try self.privateAccessGroup() } // K2
         return configuration.appGroupIdentifier
     }
 
