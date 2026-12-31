@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   tests:
-    runs-on: xcode-27
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
