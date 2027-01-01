@@ -1,0 +1,28 @@
+name: K2 tests
+
+# The quick tests of K2's own code. The app itself is built by k2.yml.
+on:
+  push:
+    branches: ['k2*']
+    paths: ['K2/**', 'build-system/k2/**', '.github/workflows/k2-tests.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build tools
+        run: cd build-system/k2 && python3 -m unittest test_profiles test_app_lock
+      - name: K2 modules
+        run: |
+          for tests in K2/*/Tests; do
+            module=$(dirname "$tests")
+            echo "== $module"
+            swiftc -swift-version 5 -warnings-as-errors "$module"/Sources/*.swift "$tests"/main.swift -o "$RUNNER_TEMP/tests"
+            "$RUNNER_TEMP/tests"
+          done
