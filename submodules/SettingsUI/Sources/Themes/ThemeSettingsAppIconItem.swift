@@ -387,55 +387,17 @@ class ThemeSettingsAppIconItemNode: ListViewItemNode, ItemListItemNode {
                             var name = "Icon"
                             var bordered = true
                             switch icon.name {
-                                case "SGDefault":
+                                case "K2Default":
                                     name = item.strings.Appearance_AppIconDefault
                                     bordered = false
-                                case "SGBlack":
-                                    name = "Black"
+                                case "K2Ring":
+                                    name = "Ring"
                                     bordered = false
-                                case "SGLegacy":
-                                    name = "Legacy"
+                                case "K2Blood":
+                                    name = "Blood"
                                     bordered = false
-                                case "SGInverted":
-                                    name = "Inverted"
-                                case "SGWhite":
-                                    name = "White"
-                                case "SGNight":
-                                    name = "Night"
-                                    bordered = false
-                                case "SGSky":
-                                    name = "Sky"
-                                    bordered = false
-                                case "SGTitanium":
-                                    name = "Titanium"
-                                    bordered = false
-                                case "SGNeon":
-                                    name = "Neon"
-                                    bordered = false
-                                case "SGNeonBlue":
-                                    name = "Neon Blue"
-                                    bordered = false
-                                case "SGGlass":
-                                    name = "Glass"
-                                    bordered = false
-                                case "SGSparkling":
-                                    name = "Sparkling"
-                                    bordered = false
-                                case "SGBeta":
-                                    name = "β Beta"
-                                    bordered = false
-                                case "SGPro":
-                                    name = "Pro"
-                                    bordered = false
-                                case "SGGold":
-                                    name = "Gold"
-                                    bordered = false
-                                case "SGDucky":
-                                    name = "Ducky"
-                                    bordered = false
-                                case "SGDay":
-                                    name = "Day"
-                                    bordered = false
+                                case "K2Ice":
+                                    name = "Ice"
                                 case "BlueIcon":
                                     name = item.strings.Appearance_AppIconDefault
                                 case "BlackIcon":

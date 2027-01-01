@@ -28,6 +28,7 @@ swift_library(
         "-warnings-as-errors",
     ],
     deps = sgdeps + [ # MARK: Swiftgram
+        "//K2/Dust:K2Dust",
         "//submodules/UrlWhitelist",
         "//submodules/TelegramUI/Components/NavigationBarNode",
         "//submodules/TelegramUI/Components/NavigationBarComponent",

@@ -18,6 +18,7 @@ swift_library(
         "-warnings-as-errors",
     ],
     deps = sgdeps + [
+        "//K2/Dust:K2Dust",
         "//submodules/AccountContext:AccountContext",
         "//submodules/Display:Display",
         "//submodules/ComponentFlow:ComponentFlow",

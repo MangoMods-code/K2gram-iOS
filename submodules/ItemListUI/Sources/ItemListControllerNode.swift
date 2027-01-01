@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import K2Dust
 import AsyncDisplayKit
 import Display
 import SwiftSignalKit
@@ -252,6 +253,7 @@ open class ItemListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
     private let navigationBar: NavigationBar
     
     private let listNodeContainer: ASDisplayNode
+    private var k2DustView: K2DustView?
     public let listNode: ListView
     private let leftOverlayNode: ASDisplayNode
     private let rightOverlayNode: ASDisplayNode
@@ -340,6 +342,7 @@ open class ItemListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
         
         self.addSubnode(self.listNodeContainer)
         self.listNodeContainer.addSubnode(self.listNode)
+        self.listNode.isOpaque = false
         
         self.listNode.displayedItemRangeChanged = { [weak self] displayedRange, opaqueTransactionState in
             if let strongSelf = self, let visibleEntriesUpdated = strongSelf.visibleEntriesUpdated, let mergedEntries = (opaqueTransactionState as? ItemListNodeOpaqueState)?.mergedEntries {
@@ -1010,6 +1013,12 @@ open class ItemListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
         }
         
         self.listNodeContainer.frame = CGRect(x: 0.0, y: 0.0, width: layout.size.width, height: layout.size.height)
+        if self.k2DustView == nil {
+            let k2DustView = K2DustView(overContent: false)
+            self.view.insertSubview(k2DustView, at: 0)
+            self.k2DustView = k2DustView
+        }
+        self.k2DustView?.frame = CGRect(origin: CGPoint(), size: layout.size)
         self.listNode.bounds = CGRect(x: 0.0, y: 0.0, width: layout.size.width, height: layout.size.height)
         self.listNode.position = CGPoint(x: layout.size.width / 2.0, y: layout.size.height / 2.0)
         
@@ -1068,12 +1077,12 @@ open class ItemListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
                     switch listStyle {
                         case .plain:
                             self.backgroundColor = transition.theme.list.plainBackgroundColor
-                            self.listNode.backgroundColor = transition.theme.list.plainBackgroundColor
+                            self.listNode.backgroundColor = .clear // K2: the page's own color and the moving background are behind it
                             self.leftOverlayNode.backgroundColor = transition.theme.list.plainBackgroundColor
                             self.rightOverlayNode.backgroundColor = transition.theme.list.plainBackgroundColor
                         case .blocks:
                             self.backgroundColor = transition.theme.list.blocksBackgroundColor
-                            self.listNode.backgroundColor = transition.theme.list.blocksBackgroundColor
+                            self.listNode.backgroundColor = .clear // K2: the page's own color and the moving background are behind it
                             self.leftOverlayNode.backgroundColor = transition.theme.list.blocksBackgroundColor
                             self.rightOverlayNode.backgroundColor = transition.theme.list.blocksBackgroundColor
                     }
@@ -1093,7 +1102,7 @@ open class ItemListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
                     switch updateStyle {
                         case .plain:
                             self.backgroundColor = transition.theme.list.plainBackgroundColor
-                            self.listNode.backgroundColor = transition.theme.list.plainBackgroundColor
+                            self.listNode.backgroundColor = .clear // K2: the page's own color and the moving background are behind it
                             self.leftOverlayNode.backgroundColor = transition.theme.list.plainBackgroundColor
                             self.rightOverlayNode.backgroundColor = transition.theme.list.plainBackgroundColor
                         
@@ -1101,7 +1110,7 @@ open class ItemListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
                             self.rightOverlayNode.isHidden = true
                         case .blocks:
                             self.backgroundColor = transition.theme.list.blocksBackgroundColor
-                            self.listNode.backgroundColor = transition.theme.list.blocksBackgroundColor
+                            self.listNode.backgroundColor = .clear // K2: the page's own color and the moving background are behind it
                             self.leftOverlayNode.backgroundColor = transition.theme.list.blocksBackgroundColor
                             self.rightOverlayNode.backgroundColor = transition.theme.list.blocksBackgroundColor
                         

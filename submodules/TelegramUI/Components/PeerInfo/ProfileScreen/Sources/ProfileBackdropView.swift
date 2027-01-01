@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import K2Dust
 import ComponentFlow
 import Display
 import ProfileModel
@@ -15,6 +16,7 @@ extension UIColor {
 /// (G's stills: the same screen y has the same colour at scroll 0, 110 and 166), so a pull never uncovers the window.
 final class ProfileBackdropView: UIView {
     private let gradientLayer: CAGradientLayer
+    private let k2DustView = K2DustView(overContent: false)
 
     override init(frame: CGRect) {
         self.gradientLayer = CAGradientLayer()
@@ -25,6 +27,7 @@ final class ProfileBackdropView: UIView {
 
         self.isUserInteractionEnabled = false
         self.layer.addSublayer(self.gradientLayer)
+        self.addSubview(self.k2DustView)
     }
 
     required init?(coder: NSCoder) {
@@ -50,6 +53,7 @@ final class ProfileBackdropView: UIView {
         }
 
         let height = max(size.height, ProfileGradient.edgeY + 1.0)
+        self.k2DustView.frame = CGRect(origin: CGPoint(), size: size)
         self.gradientLayer.frame = CGRect(x: 0.0, y: 0.0, width: size.width, height: height)
         self.gradientLayer.locations = [0.0, NSNumber(value: Double(ProfileGradient.midY / height)), NSNumber(value: Double(ProfileGradient.edgeY / height))]
 

@@ -163,7 +163,7 @@ enum SettingsRowBuilder {
                     cardRows.append(actionRow("addAccount", title: strings.Settings_AddAccount, image: PresentationResourcesItemList.plusIconImage(theme), action: .open(.addAccount)))
                 // MARK: Swiftgram
                 case .sgSwiftgram:
-                    cardRows.append(disclosure("sg.swiftgram", icon: PresentationResourcesSettings.swiftgram, title: "Swiftgram", destination: .sgSwiftgram))
+                    cardRows.append(disclosure("sg.swiftgram", icon: PresentationResourcesSettings.swiftgram, title: "K2gram", destination: .sgSwiftgram))
                 case .sgSwiftgramPro:
                     cardRows.append(disclosure("sg.swiftgramPro", icon: PresentationResourcesSettings.swiftgramPro, title: "Swiftgram Pro", destination: .sgSwiftgramPro))
                 //
@@ -316,7 +316,7 @@ func settingsFacts(data: PeerInfoScreenData, context: AccountContext) -> Setting
     // MARK: Swiftgram
     let webSettings = (data.appConfiguration ?? appConfiguration).sgWebSettings.global
     f.sgShowsAddAccount = data.globalSettings != nil
-    f.sgShowsSwiftgramPro = webSettings.paymentsEnabled || context.sharedContext.immediateSGStatus.status > 1
+    f.sgShowsSwiftgramPro = context.sharedContext.immediateSGStatus.status > 1
     f.sgCanGrantGifts = webSettings.canGrant
     if SGSimpleSettings.shared.showProfileId, let peer = data.peer {
         f.sgProfileId = String(peer.id.id._internalGetInt64Value())

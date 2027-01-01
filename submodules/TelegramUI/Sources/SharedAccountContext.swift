@@ -5824,11 +5824,8 @@ private func makeChatMessageFeedItemTheme(_ theme: PresentationTheme) -> Present
 // MARK: Swiftgram
 extension SharedAccountContextImpl {
     func initSGIAP(isMainApp: Bool) {
-        if isMainApp {
-            self.SGIAP = SGIAPManager()
-        } else {
-            self.SGIAP = nil
-        }
+        // K2: no purchases, so Apple's payment queue is not watched either.
+        self.SGIAP = nil
     }
     
     public func makeSGProController(context: AccountContext) -> ViewController {

@@ -1,6 +1,7 @@
 import SGSimpleSettings // MARK: Swiftgram
 import Foundation
 import UIKit
+import K2Dust
 import Display
 import SwiftSignalKit
 import ComponentFlow
@@ -200,6 +201,8 @@ final class ChatListV2ScreenComponent: Component {
         /// The pages, under the header: the pager's swipe is theirs alone, so the tabs and the stories strip keep their
         /// own horizontal scrolling (`ChatListContainerNode` holds the recognizer the same way).
         private let pagesContainer = UIView()
+        /// K2: the moving background. The rows are solid, so it lies over them, under the header.
+        private let k2DustView = K2DustView(overContent: true)
 
         /// The pager (reference 8): the pages' offset in widths (positive: towards the previous folder).
         private var pagerFraction: CGFloat = 0.0
@@ -235,6 +238,7 @@ final class ChatListV2ScreenComponent: Component {
             super.init(frame: frame)
 
             self.addSubview(self.pagesContainer)
+            self.addSubview(self.k2DustView)
             #if DEBUG
             // The scroll trace probe (`ChatListV2ScrollTraceProbe`): `org.telegram.chatlist.stories` opens the stories strip as a pull from the top does.
             if ChatListV2DebugSwitches.scrollTrace {
@@ -582,6 +586,7 @@ final class ChatListV2ScreenComponent: Component {
             let insets = UIEdgeInsets(top: headerHeight, left: environment.safeInsets.left, bottom: environment.safeInsets.bottom + sgBottomFoldersInset /* MARK: Swiftgram */, right: environment.safeInsets.right)
             self.layoutState = (availableSize, insets)
             self.pagesContainer.frame = CGRect(origin: CGPoint(), size: availableSize)
+            self.k2DustView.frame = CGRect(origin: CGPoint(), size: availableSize)
             // Folder reorder dims the pages and takes their touches (`ChatListContainerNode.update`).
             let isReorderingFolders = (environment.controller() as? ChatListV2Screen)?.isReorderingFolders ?? false
             transition.setAlpha(view: self.pagesContainer, alpha: isReorderingFolders ? 0.5 : 1.0)

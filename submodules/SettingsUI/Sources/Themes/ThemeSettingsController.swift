@@ -1191,7 +1191,7 @@ public func themeSettingsController(context: AccountContext, focusOnItemTag: The
         if !bubbleMode {
             chatThemes = bubblelessCarouselThemes(chatThemes: chatThemes)
         } else {
-            chatThemes.insert(.builtin(.dayClassic), at: 0)
+            chatThemes.insert(contentsOf: [.builtin(.night), .builtin(.dayClassic)], at: 0)
         }
         // The hidden rows slide only on the update where the mode flipped.
         let bubbleModeChanged = previousBubbleMode.swap(bubbleMode).flatMap { $0 != bubbleMode } ?? false

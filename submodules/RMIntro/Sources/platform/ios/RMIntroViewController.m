@@ -208,8 +208,8 @@ typedef enum {
         }
         _englishStrings = englishStrings;
         
-        _headlines = @[ _englishStrings[@"Tour.Title1"], _englishStrings[@"Tour.Title2"],  _englishStrings[@"Tour.Title6"], _englishStrings[@"Tour.Title3"], _englishStrings[@"Tour.Title4"], _englishStrings[@"Tour.Title5"]];
-        _descriptions = @[_englishStrings[@"Tour.Text1"], _englishStrings[@"Tour.Text2"],  _englishStrings[@"Tour.Text6"], _englishStrings[@"Tour.Text3"], _englishStrings[@"Tour.Text4"], _englishStrings[@"Tour.Text5"]];
+        _headlines = @[_englishStrings[@"Tour.Title1"]];
+        _descriptions = @[_englishStrings[@"Tour.Text1"]];
         
         __weak RMIntroViewController *weakSelf = self;
         _didEnterBackgroundObserver = [[NSNotificationCenter defaultCenter] addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:nil usingBlock:^(__unused NSNotification *notification)
@@ -261,7 +261,7 @@ typedef enum {
 
 - (void)startTimer
 {
-#if TARGET_OS_MACCATALYST
+#if K2_STILL_INTRO
     // Catalyst: the intro logo is static (no GL animation), so there is no render loop to drive.
     return;
 #endif
@@ -324,7 +324,7 @@ typedef enum {
 
 - (void)loadGL
 {
-#if TARGET_OS_MACCATALYST
+#if K2_STILL_INTRO
     // Catalyst: OpenGL ES / GLKit do not exist on Mac Catalyst. Instead of the animated GL intro, show the static
     // fallback: the sphere and paper-plane textures of the animation as plain image views, laid out exactly where the
     // GLKView would be, so the rest of the intro (pages, page control, start button, snapshots) works unchanged.
@@ -345,19 +345,11 @@ typedef enum {
         _glkView.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleRightMargin;
         _glkView.userInteractionEnabled = false;
 
-        UIImageView *sphereView = [[UIImageView alloc] initWithFrame:_glkView.bounds];
-        sphereView.image = [UIImage imageNamed:@"telegram_sphere.png"];
-        sphereView.contentMode = UIViewContentModeScaleAspectFit;
-        sphereView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-        [_glkView addSubview:sphereView];
-
-        CGFloat planeWidth = floor(size * 0.41);
-        CGFloat planeHeight = floor(planeWidth * 74.0 / 82.0);
-        UIImageView *planeView = [[UIImageView alloc] initWithFrame:CGRectMake(floor((size - planeWidth) / 2.0), floor((size - planeHeight) / 2.0), planeWidth, planeHeight)];
-        planeView.image = [UIImage imageNamed:@"telegram_plane1.png"];
-        planeView.contentMode = UIViewContentModeScaleAspectFit;
-        planeView.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleRightMargin | UIViewAutoresizingFlexibleTopMargin | UIViewAutoresizingFlexibleBottomMargin;
-        [_glkView addSubview:planeView];
+        UIImageView *logoView = [[UIImageView alloc] initWithFrame:_glkView.bounds];
+        logoView.image = [UIImage imageNamed:@"k2_logo"];
+        logoView.contentMode = UIViewContentModeScaleAspectFit;
+        logoView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        [_glkView addSubview:logoView];
 
         [self.view addSubview:_glkView];
         _isOpenGLLoaded = true;
@@ -408,7 +400,7 @@ typedef enum {
 
     [self stopTimer];
     
-#if !TARGET_OS_MACCATALYST // Catalyst: no EAGLContext; _glkView is a plain UIView
+#if !K2_STILL_INTRO // Catalyst: no EAGLContext; _glkView is a plain UIView
     if ([EAGLContext currentContext] == _glkView.context)
         [EAGLContext setCurrentContext:nil];
 
@@ -485,14 +477,15 @@ typedef enum {
     _pageControl = pageControl;
     _pageControl.autoresizingMask = UIViewAutoresizingFlexibleBottomMargin;
     _pageControl.userInteractionEnabled = false;
-    [_pageControl setNumberOfPages:6];
+    [_pageControl setNumberOfPages:_headlines.count];
+    _pageControl.hidden = _headlines.count < 2;
     _pageControl.pageIndicatorTintColor = _regularDotColor;
     _pageControl.currentPageIndicatorTintColor = _highlightedDotColor;
     [_wrapperView addSubview:_pageControl];
 }
 
 - (UIView *)createAnimationSnapshot {
-#if TARGET_OS_MACCATALYST
+#if K2_STILL_INTRO
     // Catalyst: no GLKView snapshot; snapshot the static logo view instead.
     UIView *snapshotView = [_glkView snapshotViewAfterScreenUpdates:false];
     snapshotView.frame = _glkView.frame;
@@ -704,7 +697,7 @@ typedef enum {
 
 - (void)updateAndRender
 {
-#if TARGET_OS_MACCATALYST
+#if K2_STILL_INTRO
     // Catalyst: the logo is static; nothing to render.
 #else
     [_glkView display];
@@ -723,7 +716,7 @@ typedef enum {
 
 - (void)setupGL
 {
-#if TARGET_OS_MACCATALYST
+#if K2_STILL_INTRO
     // Catalyst: OpenGL ES is unavailable on Mac Catalyst; the GL intro renderer is compiled out (see loadGL).
 #else
     [EAGLContext setCurrentContext:_glkView.context];
@@ -759,7 +752,7 @@ typedef enum {
 
 #pragma mark - GLKView delegate methods
 
-#if !TARGET_OS_MACCATALYST // Catalyst: no GLKView / GLKViewDelegate on Mac Catalyst
+#if !K2_STILL_INTRO // Catalyst: no GLKView / GLKViewDelegate on Mac Catalyst
 - (void)glkView:(GLKView *)__unused view drawInRect:(CGRect)__unused rect
 {
     double time = CFAbsoluteTimeGetCurrent();
@@ -784,7 +777,7 @@ NSInteger _current_page_end;
 
 - (void)scrollViewDidScroll:(UIScrollView *)scrollView
 {
-#if !TARGET_OS_MACCATALYST // Catalyst: no GL animation to drive with the scroll offset
+#if !K2_STILL_INTRO // Catalyst: no GL animation to drive with the scroll offset
     CGFloat offset = (scrollView.contentOffset.x - _currentPage * scrollView.frame.size.width) / self.view.frame.size.width;
     
     set_scroll_offset((float)offset);
@@ -809,7 +802,7 @@ NSInteger _current_page_end;
                 _currentPage--;
         }
         
-        _currentPage = MAX(0, MIN(5, _currentPage));
+        _currentPage = MAX(0, MIN((NSInteger)_headlines.count - 1, _currentPage));
         _current_page_end = _currentPage;
     }
     else

@@ -7,6 +7,7 @@ import SGAPIToken
 import SGItemListUI
 import Foundation
 import UIKit
+import K2Dust
 import Display
 import SwiftSignalKit
 import TelegramCore
@@ -29,6 +30,7 @@ import UndoUI
 
 private enum SGControllerSection: Int32, SGItemListSection {
     case search
+    case k2
     case trending
     case content
     case tabs
@@ -48,6 +50,7 @@ private enum SGControllerSection: Int32, SGItemListSection {
 }
 
 private enum SGBoolSetting: String {
+    case k2Dust
     case hidePhoneInSettings
     case showTabNames
     case showContactsTab
@@ -125,6 +128,7 @@ private enum SGOneFromManySetting: String {
 }
 
 private enum SGSliderSetting: String {
+    case k2DustStrength
     case accountColorsSaturation
     case outgoingPhotoQuality
     case stickerSize
@@ -159,6 +163,15 @@ private func SGControllerEntries(presentationData: PresentationData, callListSet
     entries.append(.searchInput(id: id.count, section: .search, title: NSAttributedString(string: "🔍"), text: state.searchQuery ?? "", placeholder: strings.Common_Search))
     
     
+    entries.append(.header(id: id.count, section: .k2, text: "K2 BACKGROUND", badge: nil))
+    entries.append(.toggle(id: id.count, section: .k2, settingName: .k2Dust, value: K2DustSettings.shared.isOn, text: "Moving background", enabled: true))
+    if K2DustSettings.shared.isOn {
+        entries.append(.percentageSlider(id: id.count, section: .k2, settingName: .k2DustStrength, value: K2DustSettings.shared.strength))
+    } else {
+        id.increment(1)
+    }
+    entries.append(.notice(id: id.count, section: .k2, text: "It stands still in Low Power Mode, with Reduce Motion and when the phone gets hot."))
+
     if SGSimpleSettings.shared.canUseNY {
         entries.append(.header(id: id.count, section: .trending, text: i18n("Settings.NY.Header", lang), badge: newStr))
         entries.append(.toggle(id: id.count, section: .trending, settingName: .nyStyleSnow, value: SGSimpleSettings.shared.nyStyle == SGSimpleSettings.NYStyle.snow.rawValue, text: i18n("Settings.NY.Style.snow", lang), enabled: true))
@@ -223,12 +236,7 @@ private func SGControllerEntries(presentationData: PresentationData, callListSet
     // entries.append(.toggle(id: id.count, section: .stories, settingName: .disableSwipeToRecordStory, value: SGSimpleSettings.shared.disableSwipeToRecordStory, text: i18n("Settings.Stories.DisableSwipeToRecord", lang), enabled: true))
     entries.append(.toggle(id: id.count, section: .stories, settingName: .warnOnStoriesOpen, value: SGSimpleSettings.shared.warnOnStoriesOpen, text: i18n("Settings.Stories.WarnBeforeView", lang), enabled: true))
     entries.append(.toggle(id: id.count, section: .stories, settingName: .showRepostToStory, value: SGSimpleSettings.shared.showRepostToStoryV2, text: strings.Share_RepostToStory.replacingOccurrences(of: "\n", with: " "), enabled: true))
-    if SGSimpleSettings.shared.canUseStealthMode {
-        entries.append(.toggle(id: id.count, section: .stories, settingName: .storyStealthMode, value: SGSimpleSettings.shared.storyStealthMode, text: strings.Story_StealthMode_Title, enabled: true))
-        entries.append(.notice(id: id.count, section: .stories, text: strings.Story_StealthMode_ControlText))
-    } else {
-        id.increment(2)
-    }
+    id.increment(2)
 
     
     entries.append(.header(id: id.count, section: .translation, text: strings.Localization_TranslateMessages.uppercased(), badge: nil))
@@ -532,6 +540,9 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
                     }
                 )
             ).start()
+        case .k2Dust:
+            K2DustSettings.shared.isOn = value
+            simplePromise.set(true)
         case .nyStyleSnow:
             SGSimpleSettings.shared.nyStyle = value ? SGSimpleSettings.NYStyle.snow.rawValue : SGSimpleSettings.NYStyle.default.rawValue
             simplePromise.set(true) // Trigger update for 'enabled' field of other toggles
@@ -556,6 +567,11 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
             case .outgoingPhotoQuality:
                 if SGSimpleSettings.shared.outgoingPhotoQuality != value {
                     SGSimpleSettings.shared.outgoingPhotoQuality = value
+                    simplePromise.set(true)
+                }
+            case .k2DustStrength:
+                if K2DustSettings.shared.strength != value {
+                    K2DustSettings.shared.strength = value
                     simplePromise.set(true)
                 }
             case .stickerSize:
@@ -697,12 +713,7 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
                     ), nil)
                 }
             case .contentSettings:
-                let _ = (getSGSettingsURL(context: context) |> deliverOnMainQueue).start(next: { [weak context] url in
-                    guard let strongContext = context else {
-                        return
-                    }
-                    strongContext.sharedContext.applicationBindings.openUrl(url)
-                })
+                break
         }
     }, searchInput: { searchQuery in
         updateState { state in
@@ -736,7 +747,7 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
         
         let entries = SGControllerEntries(presentationData: presentationData, callListSettings: callListSettings, experimentalUISettings: experimentalUISettings, appConfiguration: appConfiguration, isPremium: isPremium, hideNewsTab: hideNewsTab, nameColors: PeerNameColors.with(availableReplyColors: availableReplyColors, availableProfileColors: availableProfileColors), state: state)
         
-        let controllerState = ItemListControllerState(presentationData: ItemListPresentationData(presentationData), title: .text("Swiftgram"), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
+        let controllerState = ItemListControllerState(presentationData: ItemListPresentationData(presentationData), title: .text("K2gram"), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
         
         // TODO(swiftgram): focusOnItemTag support
         /* var index = 0

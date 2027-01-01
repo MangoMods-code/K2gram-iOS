@@ -1,10 +1,13 @@
 import Foundation
 import BuildConfig
 
+// K2: Swiftgram's own servers and bot are not used. ".invalid" never leads anywhere (RFC 2606).
+private let k2NoServer = "https://k2gram.invalid"
+
 public struct SGConfig: Codable {
-    public var apiUrl: String = "https://api.swiftgram.app"
-    public var webappUrl: String = "https://my.swiftgram.app"
-    public var botUsername: String = "SwiftgramBot"
+    public var apiUrl: String = k2NoServer
+    public var webappUrl: String = k2NoServer
+    public var botUsername: String = ""
     public var publicKey: String?
     public var iaps: [String] = []
 }

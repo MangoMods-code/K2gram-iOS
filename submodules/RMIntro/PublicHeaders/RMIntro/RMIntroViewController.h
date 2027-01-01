@@ -10,7 +10,10 @@
 
 #define GLES_SILENCE_DEPRECATION
 
-#if !TARGET_OS_MACCATALYST // Catalyst: GLKit/OpenGL ES are unavailable on Mac Catalyst; the intro shows a static logo instead of the GL animation
+// K2: the welcome screen shows the K2 logo instead of Telegram's drawn airplane, so nothing is drawn with OpenGL.
+#define K2_STILL_INTRO 1
+
+#if !K2_STILL_INTRO // Catalyst: GLKit/OpenGL ES are unavailable on Mac Catalyst; the intro shows a static logo instead of the GL animation
 #import <GLKit/GLKit.h>
 #endif
 
@@ -41,7 +44,7 @@
 
 @end
 
-#if TARGET_OS_MACCATALYST
+#if K2_STILL_INTRO
 // Catalyst: no GLKView/GLKViewDelegate on Mac Catalyst; _glkView is a plain UIView that holds the static logo.
 @interface RMIntroViewController : UIViewController<UIScrollViewDelegate>
 {

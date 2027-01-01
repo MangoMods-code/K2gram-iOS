@@ -61,6 +61,7 @@ swift_library(
         ":WallpaperBackgroundNodeBundle",
     ],
     deps = sgdeps + [
+        "//K2/Dust:K2Dust",
         "//submodules/AsyncDisplayKit:AsyncDisplayKit",
         "//submodules/Display:Display",
         "//submodules/GradientBackground:GradientBackground",

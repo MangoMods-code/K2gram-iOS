@@ -1,6 +1,7 @@
 import SGSimpleSettings
 import Foundation
 import UIKit
+import K2Dust
 import AsyncDisplayKit
 import Display
 import GradientBackground
@@ -1200,6 +1201,7 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
     
     // MARK: Swiftgram
     private var NYNode: WallpaperNYNode?
+    private var k2DustView: K2DustView?
     //
 
     private var imageContentMode: UIView.ContentMode {
@@ -1915,6 +1917,13 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
             self.updateScale()
             /* MARK: Swiftgram */ if SGSimpleSettings.shared.isNYEnabled && self.NYNode == nil { let nYNode = WallpaperNYNode(); self.addSubnode(nYNode); self.NYNode = nYNode }
         }
+        // K2: the moving background, behind the messages. Theme previews are smaller and go without.
+        if self.k2DustView == nil && min(size.width, size.height) >= 300.0 {
+            let k2DustView = K2DustView(overContent: false)
+            self.view.addSubview(k2DustView)
+            self.k2DustView = k2DustView
+        }
+        self.k2DustView?.frame = CGRect(origin: CGPoint(), size: size)
         /* MARK: Swiftgram */ self.NYNode?.frame = CGRect(origin: CGPoint(), size: size); self.NYNode?.updateLayout(size: size)
     }
 

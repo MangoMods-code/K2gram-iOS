@@ -1009,7 +1009,7 @@ public func themePickerController(context: AccountContext, focusOnItemTag: Theme
         availableThemes.append(contentsOf: cloudThemes)
         
         var chatThemes = cloudThemes.filter { $0.emoticon != nil }
-        chatThemes.insert(.builtin(.dayClassic), at: 0)
+        chatThemes.insert(contentsOf: [.builtin(.night), .builtin(.dayClassic)], at: 0)
         
         let nightMode = nightModePreview || presentationData.autoNightModeTriggered
         

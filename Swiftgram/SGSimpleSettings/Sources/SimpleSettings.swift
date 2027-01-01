@@ -653,7 +653,7 @@ public class SGSimpleSettings {
 
 extension SGSimpleSettings {
     public var isStealthModeEnabled: Bool {
-        return storyStealthMode && canUseStealthMode
+        return false // K2: left out
     }
     
     public static func makeOutgoingLanguageTranslationKey(accountId: Int64, peerId: Int64) -> String {

@@ -70,6 +70,7 @@ swift_library(
         ":ProfileScreenBundle",
     ],
     deps = sgProfileDeps + sgSettingsDeps + [ # MARK: Swiftgram
+        "//K2/Dust:K2Dust",
         "//submodules/AccountContext",
         "//submodules/AccountUtils",
         "//submodules/CallListUI",

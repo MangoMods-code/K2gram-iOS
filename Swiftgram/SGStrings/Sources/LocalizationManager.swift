@@ -13,7 +13,7 @@ public class SGLocalizationManager {
     
     private let appBundle: Bundle
     private var localizations: [String: [String: String]] = [:]
-    private var webLocalizations: [String: [String: String]] = [:]
+    private let webLocalizations: [String: [String: String]] = [:]
     private let fallbackMappings: [String: String] = [
         // "from": "to"
         "zh-hant": "zh-hans",
@@ -31,8 +31,6 @@ public class SGLocalizationManager {
                 localizations[locale] = loadLocalDictionary(for: locale)
             }
         }
-        // Downloading one specific locale
-        self.downloadLocale(fetchLocale)
     }
     
     public func localizedString(_ key: String, _ locale: String = SGFallbackLocale, args: CVarArg...) -> String {
@@ -64,29 +62,8 @@ public class SGLocalizationManager {
         return dictionary
     }
     
+    // K2: texts come with the app, they are not downloaded from Swiftgram's GitHub.
     public func downloadLocale(_ locale: String) {
-        #if DEBUG
-        SGLogger.shared.log("Strings", "DEBUG ignoring locale download: \(locale)")
-        if ({ return true }()) {
-            return
-        }
-        #endif
-        let sanitizedLocale = self.sanitizeLocale(locale)
-        guard let url = URL(string: self.getStringsUrl(for: sanitizedLocale)) else {
-            SGLogger.shared.log("Strings", "Invalid URL for locale: \(sanitizedLocale)")
-            return
-        }
-        
-        DispatchQueue.global(qos: .background).async {
-            if let localeDict = NSDictionary(contentsOf: url) as? [String: String] {
-                DispatchQueue.main.async {
-                    self.webLocalizations[sanitizedLocale] = localeDict
-                    SGLogger.shared.log("Strings", "Successfully downloaded locale \(sanitizedLocale)")
-                }
-            } else {
-                SGLogger.shared.log("Strings", "Failed to download \(sanitizedLocale)")
-            }
-        }
     }
     
     private func sanitizeLocale(_ locale: String) -> String {
@@ -117,11 +94,6 @@ public class SGLocalizationManager {
         }
         return self.localizations[SGFallbackLocale]?[key]
     }
-
-    private func getStringsUrl(for locale: String) -> String {
-        return "https://raw.githubusercontent.com/Swiftgram/Telegram-iOS/master/Swiftgram/SGStrings/Strings/\(locale).lproj/SGLocalizable.strings"
-    }
-
 }
 
 public let i18n = SGLocalizationManager.shared.localizedString

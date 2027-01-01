@@ -20,7 +20,7 @@
         
         
         //self.backgroundColor=[UIColor redColor];
-        self.opaque=YES;
+        self.opaque=NO; // K2: the moving background shows behind it
         _headline=headline;
         
         UILabel *headlineLabel = [[UILabel alloc]initWithFrame:CGRectMake(0, 0, frame.size.width, 64+8)];
