@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build tools
-        run: cd build-system/k2 && python3 -m unittest test_profiles test_app_lock
+        run: cd build-system/k2 && python3 -m unittest test_profiles test_app_lock test_api_id
       - name: K2 modules
         run: |
           for tests in K2/*/Tests; do

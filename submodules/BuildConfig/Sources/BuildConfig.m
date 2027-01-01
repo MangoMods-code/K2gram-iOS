@@ -135,6 +135,13 @@ API_AVAILABLE(ios(10))
         _sgConfig = @(APP_SG_CONFIG);
         _apiId = APP_CONFIG_API_ID;
         _apiHash = @(APP_CONFIG_API_HASH);
+        // K2: public builds carry no API ID. The owner's own is added to Info.plist on their PC (build-system/k2/api_id.py).
+        NSString *ownApiId = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"K2ApiId"];
+        NSString *ownApiHash = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"K2ApiHash"];
+        if ([ownApiId isKindOfClass:[NSString class]] && [ownApiHash isKindOfClass:[NSString class]]) {
+            _apiId = (int32_t)[ownApiId intValue];
+            _apiHash = ownApiHash;
+        }
         
         _dataDict = [[NSMutableDictionary alloc] init];
         
