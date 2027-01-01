@@ -59,7 +59,7 @@ swift_library(
     # launch, and not on the simulator, whose SDK has no such framework to link against.
     linkopts = select({
         "@build_bazel_apple_support//constraints:simulator": [],
-        "//conditions:default": ["-Wl,-weak_framework,ScreenCaptureKit"],
+        "//conditions:default": [], # K2: the iOS 26 SDK has no ScreenCaptureKit; with Xcode 27 use ["-Wl,-weak_framework,ScreenCaptureKit"],
     }),
     data = [
         ":TelegramCallsUIBundle",

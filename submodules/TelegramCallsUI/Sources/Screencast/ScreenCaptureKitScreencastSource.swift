@@ -7,7 +7,7 @@ import VideoToolbox
 import SwiftSignalKit
 import TelegramCore
 import TelegramVoip
-#if canImport(ScreenCaptureKit)
+#if canImport(ScreenCaptureKit) && compiler(>=6.4)
 @_weakLinked import ScreenCaptureKit
 #endif
 
@@ -37,7 +37,7 @@ enum ScreencastCaptureKit {
             Logger.shared.log("Screencast", "capture path: broadcast extension (ios_screencast_capturekit = 0)")
             return false
         }
-        #if canImport(ScreenCaptureKit)
+        #if canImport(ScreenCaptureKit) && compiler(>=6.4)
         if #available(iOS 27.0, *) {
             let isAvailable = SCContentSharingPicker.shared.isAvailable
             Logger.shared.log("Screencast", isAvailable ? "capture path: in-app (ScreenCaptureKit)" : "capture path: broadcast extension (SCContentSharingPicker.isAvailable is false)")
@@ -52,7 +52,7 @@ enum ScreencastCaptureKit {
 
     /// A new call's handle on the capture, on iOS 27+ device builds; else nil.
     static func makeSource() -> ScreencastCaptureKitSource? {
-        #if canImport(ScreenCaptureKit)
+        #if canImport(ScreenCaptureKit) && compiler(>=6.4)
         if #available(iOS 27.0, *) {
             return ScreenCaptureKitScreencastClient(capture: ScreenCaptureKitScreencastSource.shared)
         }
@@ -61,7 +61,7 @@ enum ScreencastCaptureKit {
     }
 }
 
-#if canImport(ScreenCaptureKit)
+#if canImport(ScreenCaptureKit) && compiler(>=6.4)
 
 private func screencastCaptureKitLog(_ text: String) {
     Logger.shared.log("Screencast", "CaptureKit: \(text)")

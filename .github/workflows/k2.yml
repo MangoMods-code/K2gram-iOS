@@ -38,7 +38,7 @@ jobs:
         run: |
           VERSION=$(ls -d /Applications/Xcode_26*.app | sed -E 's/.*Xcode_([0-9.]+)\.app/\1/' | sort -V | tail -1)
           sudo xcode-select -s "/Applications/Xcode_$VERSION.app/Contents/Developer"
-          xcodebuild -version; sysctl -n hw.ncpu hw.memsize; df -h /System/Volumes/Data | tail -1
+          xcodebuild -version; swift --version; sysctl -n hw.ncpu hw.memsize; df -h /System/Volumes/Data | tail -1
           KEEP=$(cd "/Applications/Xcode_$VERSION.app" && pwd -P)
           for app in /Applications/Xcode*.app; do
             [ -L "$app" ] && continue
@@ -58,7 +58,7 @@ jobs:
         timeout-minutes: 315
         env:
           K2_BAZEL_ARGUMENTS: >-
-            --//Telegram:disableExtensions --apple_generate_dsym=false --jobs=3
+            --//Telegram:disableExtensions --apple_generate_dsym=false --jobs=3 --keep_going
             --show_progress_rate_limit=30 --curses=no --color=no
         run: |
           mkdir -p "$CACHE"
