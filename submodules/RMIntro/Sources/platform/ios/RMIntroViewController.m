@@ -261,15 +261,13 @@ typedef enum {
 
 - (void)startTimer
 {
-#if K2_STILL_INTRO
-    // Catalyst: the intro logo is static (no GL animation), so there is no render loop to drive.
-    return;
-#endif
+#if !K2_STILL_INTRO // the logo is a still picture, so there is nothing to redraw
     if (_updateAndRenderTimer == nil)
     {
         _updateAndRenderTimer = [NSTimer timerWithTimeInterval:1.0f / 60.0f target:self selector:@selector(updateAndRender) userInfo:nil repeats:true];
         [[NSRunLoop mainRunLoop] addTimer:_updateAndRenderTimer forMode:NSRunLoopCommonModes];
     }
+#endif
 }
 
 - (void)stopTimer
