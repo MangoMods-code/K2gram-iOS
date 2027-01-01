@@ -24,7 +24,8 @@ jobs:
 
   build:
     needs: tests
-    runs-on: xcode-27
+    # GitHub rarely has a free xcode-27 Mac, so this uses the newest Xcode 26.
+    runs-on: macos-26
     timeout-minutes: 355
     env:
       CACHE: /Users/runner/k2-cache
@@ -35,7 +36,7 @@ jobs:
 
       - name: Use the right Xcode and free up space
         run: |
-          VERSION=$(python3 -c 'import json; print(json.load(open("versions.json"))["xcode"])')
+          VERSION=$(ls -d /Applications/Xcode_26*.app | sed -E 's/.*Xcode_([0-9.]+)\.app/\1/' | sort -V | tail -1)
           sudo xcode-select -s "/Applications/Xcode_$VERSION.app/Contents/Developer"
           xcodebuild -version; sysctl -n hw.ncpu hw.memsize; df -h /System/Volumes/Data | tail -1
           KEEP=$(cd "/Applications/Xcode_$VERSION.app" && pwd -P)
@@ -67,7 +68,7 @@ jobs:
           SIGNING="$RUNNER_TEMP/signing"
           python3 build-system/k2/profiles.py "$SIGNING"
           python3 build-system/Make/ImportCertificates.py --path "$SIGNING/certs"
-          python3 -u build-system/Make/Make.py --cacheDir="$CACHE" build \
+          python3 -u build-system/Make/Make.py --overrideXcodeVersion --cacheDir="$CACHE" build \
             --configurationPath="$SIGNING/configuration.json" \
             --codesigningInformationPath="$SIGNING" \
             --configuration=release_arm64 \
